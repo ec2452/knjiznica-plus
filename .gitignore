@@ -1,0 +1,35 @@
+# Maven
+target/
+
+# IntelliJ IDEA (osobne postavke se ne dijele)
+.idea/
+*.iml
+*.iws
+*.ipr
+
+# Baza i sigurnosne kopije se generiraju pri radu
+*.db
+*.db-journal
+podaci/*.bak
+podaci/izvjestaj_*.txt
+
+# Logovi
+*.log
+
+# Eclipse / NetBeans / VS Code
+.apt_generated
+.classpath
+.factorypath
+.project
+.settings
+.springBeans
+.sts4-cache
+/nbproject/private/
+/nbbuild/
+/dist/
+/nbdist/
+.vscode/
+
+# Sustav
+.DS_Store
+Thumbs.db
