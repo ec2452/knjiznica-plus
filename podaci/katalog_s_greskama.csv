@@ -1,0 +1,7 @@
+vrsta;naslov;godina;autor;isbn;brojStranica;zanr;brojIzdanja;mjesec;trajanje;redatelj
+KNJIGA;Prva;2000;Autor;901;100;Roman;;;;
+KNJIGA;Druga;dvijetisuće;Autor;902;100;Roman;;;;
+STRIP;Treća;2000;;;;;;;;
+KNJIGA;Četvrta;2000
+KNJIGA;Peta;2001;Autor;901;100;Roman;;;;
+DVD;Film;2010;;;;;;;148;Redatelj
