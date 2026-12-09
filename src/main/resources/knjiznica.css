@@ -1,0 +1,161 @@
+/* ==========================================================================
+   Knjižnica+ : jedna datoteka za cijeli izgled aplikacije
+   Boje: indigo (#4f46e5) kao naglasak, tamni bočni izbornik, svijetla pozadina,
+   bijele kartice sa zaobljenim rubovima i laganom sjenom.
+   ========================================================================== */
+
+.root {
+    -fx-font-family: "Segoe UI", "Inter", "Helvetica Neue", Arial, sans-serif;
+    -fx-font-size: 13.5px;
+    -fx-base: #f5f6fa;
+    -fx-background: #f5f6fa;
+    -fx-accent: #4f46e5;
+    -fx-focus-color: #4f46e5;
+    -fx-faint-focus-color: transparent;
+    -fx-text-fill: #1f2433;
+}
+
+/* ---------- Izbornik (traka na vrhu) ---------- */
+.menu-bar { -fx-background-color: #ffffff; -fx-border-color: #e6e8f0; -fx-border-width: 0 0 1 0; -fx-padding: 2 6 2 6; }
+.menu-bar .label { -fx-text-fill: #3a4157; }
+
+/* ---------- Bočni izbornik ---------- */
+.bocni-izbornik { -fx-background-color: #1f2544; -fx-padding: 22 14 14 14; }
+.logo { -fx-text-fill: #ffffff; -fx-font-size: 22px; -fx-font-weight: bold; -fx-padding: 0 0 0 8; }
+.logo-podnaslov { -fx-text-fill: #8f98c8; -fx-font-size: 11.5px; -fx-padding: 0 0 0 9; }
+
+.nav-gumb {
+    -fx-background-color: transparent;
+    -fx-text-fill: #c3c9ea;
+    -fx-font-size: 14px;
+    -fx-alignment: CENTER_LEFT;
+    -fx-padding: 11 16 11 16;
+    -fx-background-radius: 10;
+    -fx-cursor: hand;
+}
+.nav-gumb:hover { -fx-background-color: #2b3260; -fx-text-fill: #ffffff; }
+.nav-gumb:selected { -fx-background-color: #4f46e5; -fx-text-fill: #ffffff; -fx-font-weight: bold; }
+.nav-gumb:focused { -fx-background-color: #2b3260; }
+.nav-gumb:selected:focused { -fx-background-color: #4f46e5; }
+
+/* ---------- Zaglavlje stranice ---------- */
+.sadrzaj { -fx-background-color: #f5f6fa; }
+.naslov-stranice { -fx-font-size: 26px; -fx-font-weight: bold; -fx-text-fill: #1f2433; }
+.opis-stranice { -fx-font-size: 13px; -fx-text-fill: #7a8199; }
+
+/* ---------- Kartice ---------- */
+.kartica {
+    -fx-background-color: #ffffff;
+    -fx-background-radius: 14;
+    -fx-effect: dropshadow(gaussian, rgba(31, 37, 68, 0.08), 14, 0.1, 0, 3);
+}
+
+/* ---------- Tablice ---------- */
+.table-view {
+    -fx-background-color: #ffffff;
+    -fx-background-radius: 14;
+    -fx-background-insets: 0;
+    -fx-padding: 6;
+    -fx-effect: dropshadow(gaussian, rgba(31, 37, 68, 0.08), 14, 0.1, 0, 3);
+}
+.table-view .column-header-background { -fx-background-color: transparent; -fx-background-radius: 10; }
+.table-view .column-header, .table-view .filler {
+    -fx-background-color: transparent;
+    -fx-border-color: transparent transparent #e9ebf3 transparent;
+    -fx-size: 40px;
+}
+.table-view .column-header .label {
+    -fx-text-fill: #7a8199;
+    -fx-font-size: 11.5px;
+    -fx-font-weight: bold;
+    -fx-alignment: CENTER_LEFT;
+    -fx-padding: 0 0 0 6;
+}
+.table-view .table-row-cell { -fx-background-color: transparent; -fx-cell-size: 44px; -fx-border-color: transparent; }
+.table-view .table-row-cell:odd { -fx-background-color: transparent; }
+.table-view .table-row-cell:hover { -fx-background-color: #f2f3fb; }
+.table-view .table-row-cell:selected { -fx-background-color: #e6e8fd; }
+.table-view .table-row-cell:selected .text { -fx-fill: #2a2f7a; }
+.table-view .table-cell { -fx-border-color: transparent; -fx-alignment: CENTER_LEFT; -fx-padding: 0 0 0 6; -fx-text-fill: #1f2433; }
+.table-view:focused .table-row-cell:selected { -fx-background-color: #e6e8fd; }
+.table-view .placeholder .label { -fx-text-fill: #9aa1b8; -fx-font-size: 14px; }
+
+/* Posudbe u kašnjenju: crveni redak (pseudo-klasa :kasni postavlja PosudbeEkran) */
+.table-view .table-row-cell:kasni { -fx-background-color: #fff0f0; }
+.table-view .table-row-cell:kasni .table-cell { -fx-text-fill: #b42318; }
+.table-view .table-row-cell:kasni:hover { -fx-background-color: #ffe3e3; }
+.table-view .table-row-cell:kasni:selected { -fx-background-color: #ffd0d0; }
+
+/* ---------- Značke (dostupnost) ---------- */
+.znacka { -fx-padding: 3 11 3 11; -fx-background-radius: 20; -fx-font-size: 12px; -fx-font-weight: bold; }
+.znacka-dostupna { -fx-background-color: #dcfce7; -fx-text-fill: #15803d; }
+.znacka-posudena { -fx-background-color: #ffedd5; -fx-text-fill: #c2410c; }
+
+/* ---------- Gumbi ---------- */
+.button {
+    -fx-background-color: #ffffff;
+    -fx-text-fill: #3a4157;
+    -fx-border-color: #d9dce8;
+    -fx-border-radius: 9;
+    -fx-background-radius: 9;
+    -fx-padding: 8 18 8 18;
+    -fx-cursor: hand;
+}
+.button:hover { -fx-background-color: #f2f3fb; }
+.button:disabled { -fx-opacity: 0.45; }
+.button.primarni { -fx-background-color: #4f46e5; -fx-text-fill: #ffffff; -fx-font-weight: bold; -fx-border-color: transparent; }
+.button.primarni:hover { -fx-background-color: #4338ca; }
+.button.primarni:disabled { -fx-background-color: #a5a1ee; -fx-opacity: 1; }
+.button.opasan { -fx-background-color: #fff5f5; -fx-text-fill: #d92d20; -fx-border-color: #f9c9c4; }
+.button.opasan:hover { -fx-background-color: #ffe9e7; }
+
+/* ---------- Polja za unos ---------- */
+.text-field, .combo-box-base, .combo-box {
+    -fx-background-color: #ffffff;
+    -fx-border-color: #d9dce8;
+    -fx-border-radius: 9;
+    -fx-background-radius: 9;
+    -fx-padding: 7 11 7 11;
+}
+.combo-box { -fx-padding: 0; }
+.combo-box .list-cell { -fx-padding: 7 11 7 11; }
+.text-field:focused, .combo-box:focused { -fx-border-color: #4f46e5; }
+.text-field:neispravno, .text-field:neispravno:focused { -fx-border-color: #e03131; }
+.text-field:disabled { -fx-background-color: #f2f3f7; }
+
+.poruka-greske { -fx-text-fill: #e03131; -fx-font-size: 11.5px; }
+.podnaslov { -fx-font-size: 15px; -fx-font-weight: bold; -fx-text-fill: #1f2433; }
+.pomoc { -fx-text-fill: #8a91a8; -fx-font-size: 12px; }
+.upozorenje { -fx-text-fill: #d92d20; -fx-font-weight: bold; }
+
+/* ---------- Statusna traka ---------- */
+.statusna-traka { -fx-background-color: #ffffff; -fx-border-color: #e6e8f0; -fx-border-width: 1 0 0 0; }
+.statusna-traka .label { -fx-text-fill: #5b6279; }
+.statusna-traka .upozorenje { -fx-text-fill: #d92d20; }
+.progress-bar > .track { -fx-background-color: #e6e8f0; -fx-background-radius: 6; }
+.progress-bar > .bar { -fx-background-color: #4f46e5; -fx-background-radius: 6; -fx-padding: 4; }
+
+/* ---------- Grafikoni ---------- */
+.chart { -fx-padding: 10; }
+.chart-title { -fx-font-size: 15px; -fx-font-weight: bold; -fx-text-fill: #1f2433; }
+.chart-plot-background { -fx-background-color: transparent; }
+.chart-vertical-grid-lines { -fx-stroke: transparent; }
+.chart-horizontal-grid-lines { -fx-stroke: #eceef5; }
+.axis { -fx-tick-label-fill: #7a8199; }
+.default-color0.chart-bar { -fx-bar-fill: #4f46e5; }
+.default-color0.chart-pie { -fx-pie-color: #4f46e5; }
+.default-color1.chart-pie { -fx-pie-color: #06b6d4; }
+.default-color2.chart-pie { -fx-pie-color: #f59e0b; }
+.chart-pie-label { -fx-fill: #3a4157; }
+
+/* ---------- Klizači ---------- */
+.scroll-bar { -fx-background-color: transparent; }
+.scroll-bar .thumb { -fx-background-color: #d3d7e6; -fx-background-radius: 8; -fx-background-insets: 2; }
+.scroll-bar .increment-button, .scroll-bar .decrement-button { -fx-padding: 0; }
+.scroll-bar .increment-arrow, .scroll-bar .decrement-arrow { -fx-padding: 0; -fx-shape: ""; }
+
+.separator .line { -fx-border-color: #eceef5; }
+
+/* Prazni redovi u tablici ne reagiraju na miš */
+.table-view .table-row-cell:empty { -fx-background-color: transparent; }
+.table-view .table-row-cell:empty:hover { -fx-background-color: transparent; }
