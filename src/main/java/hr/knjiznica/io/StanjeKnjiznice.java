@@ -17,7 +17,14 @@ import java.util.Map;
  * <p>Sve se sprema JEDNIM pozivom writeObject. Tako Java zapamti da je član u posudbi
  * isti objekt kao član u popisu članova, pa se nakon vraćanja veze između objekata
  * ne udvostručuju.
+ *
+ * <p><b>Višenitnost:</b> nakon stvaranja se ne mijenja (osim pamćenja sažetka), pa se smije
+ * čitati s jedne niti dok druga ne piše.
+ *
+ * @author Ema Čurla
+ * @version 1.0
  */
+@SuppressWarnings("serial")
 public class StanjeKnjiznice implements Serializable {
 
     /**
@@ -26,10 +33,15 @@ public class StanjeKnjiznice implements Serializable {
      */
     private static final long serialVersionUID = 1L;
 
+    /** Trenutak kad je presjek stanja napravljen. */
     private final LocalDateTime nastalo;
+    /** Sve publikacije u katalogu. */
     private final List<Publikacija> publikacije;
+    /** Svi članovi. */
     private final List<Clan> clanovi;
+    /** Sve posudbe (aktivne i vraćene). */
     private final List<Posudba> posudbe;
+    /** Redovi čekanja: id publikacije, članovi po redu. */
     private final Map<Integer, List<Clan>> redoviCekanja;
 
     /**
@@ -38,6 +50,14 @@ public class StanjeKnjiznice implements Serializable {
      */
     private transient String kesiraniSazetak;
 
+    /**
+     * Stvara presjek stanja; popisi se kopiraju, pa kasnije izmjene servisa ne mijenjaju presjek.
+     *
+     * @param publikacije publikacije iz kataloga
+     * @param clanovi članovi
+     * @param posudbe sve posudbe
+     * @param redoviCekanja redovi čekanja (id publikacije, članovi po redu)
+     */
     public StanjeKnjiznice(List<Publikacija> publikacije, List<Clan> clanovi,
                            List<Posudba> posudbe, Map<Integer, List<Clan>> redoviCekanja) {
         this.nastalo = LocalDateTime.now();
@@ -47,27 +67,56 @@ public class StanjeKnjiznice implements Serializable {
         this.redoviCekanja = new HashMap<>(redoviCekanja);
     }
 
+    /**
+     * Vraća trenutak nastanka presjeka.
+     *
+     * @return datum i vrijeme
+     */
     public LocalDateTime getNastalo() {
         return nastalo;
     }
 
+    /**
+     * Vraća publikacije iz presjeka.
+     *
+     * @return nepromjenjiv popis
+     */
     public List<Publikacija> getPublikacije() {
         return List.copyOf(publikacije);
     }
 
+    /**
+     * Vraća članove iz presjeka.
+     *
+     * @return nepromjenjiv popis
+     */
     public List<Clan> getClanovi() {
         return List.copyOf(clanovi);
     }
 
+    /**
+     * Vraća posudbe iz presjeka.
+     *
+     * @return nepromjenjiv popis
+     */
     public List<Posudba> getPosudbe() {
         return List.copyOf(posudbe);
     }
 
+    /**
+     * Vraća redove čekanja iz presjeka.
+     *
+     * @return nepromjenjiva mapa id publikacije, članovi po redu
+     */
     public Map<Integer, List<Clan>> getRedoviCekanja() {
         return Map.copyOf(redoviCekanja);
     }
 
-    /** Kratak opis stanja; računa se jednom pa se pamti u transient polju. */
+    /**
+     * Kratak opis stanja; računa se jednom pa se pamti u transient polju.
+     *
+     * @return tekst oblika "N publikacija, N članova, N posudbi..."
+     */
     public String sazetak() {
         if (kesiraniSazetak == null) {
             long aktivne = posudbe.stream().filter(p -> !p.isVracena()).count();
@@ -77,7 +126,11 @@ public class StanjeKnjiznice implements Serializable {
         return kesiraniSazetak;
     }
 
-    /** Samo za provjeru: je li privremeno polje trenutno popunjeno. */
+    /**
+     * Samo za provjeru: je li privremeno polje trenutno popunjeno.
+     *
+     * @return {@code true} ako je sažetak već izračunat
+     */
     public boolean jeSazetakIzracunat() {
         return kesiraniSazetak != null;
     }

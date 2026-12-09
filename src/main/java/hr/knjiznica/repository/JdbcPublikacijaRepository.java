@@ -28,6 +28,12 @@ import static hr.knjiznica.repository.JdbcPomocnik.zaLike;
  *
  * <p>Pravilo: vrijednosti koje dolaze izvana UVIJEK idu kroz parametre (?).
  * Spajaju se samo konstante koje smo mi napisali.
+ *
+ * <p><b>Višenitnost:</b> klasa nema promjenjivo stanje, a svaka operacija otvara vlastitu vezu,
+ * pa je sigurna za istodobno korištenje (SQLite sam serijalizira zapisivanje).
+ *
+ * @author Ema Čurla
+ * @version 1.0
  */
 public class JdbcPublikacijaRepository implements Repository<Publikacija, Integer> {
 
@@ -50,6 +56,11 @@ public class JdbcPublikacijaRepository implements Repository<Publikacija, Intege
 
     private final DatabaseConnection baza;
 
+    /**
+     * Stvara repozitorij nad zadanom bazom.
+     *
+     * @param baza izvor veza prema bazi
+     */
     public JdbcPublikacijaRepository(DatabaseConnection baza) {
         this.baza = baza;
     }
@@ -115,6 +126,10 @@ public class JdbcPublikacijaRepository implements Repository<Publikacija, Intege
      * Traži po dijelu naslova. Posebni znakovi (% i _) unutar pojma tretiraju se
      * kao obični znakovi. Napomena: SQLite razlikuje velika i mala slova izvan ASCII-ja
      * (npr. "Š" i "š"), pa je pretraga bez razlike veličine pouzdana samo za ASCII.
+     *
+     * @param dioNaslova traženi dio naslova; {@code null} ili prazan tekst vraća sve
+     * @return popis pogodaka
+     * @throws PristupBaziException ako čitanje ne uspije
      */
     public List<Publikacija> findByNaslov(String dioNaslova) throws PristupBaziException {
         try (Connection veza = baza.otvori();
@@ -127,6 +142,13 @@ public class JdbcPublikacijaRepository implements Repository<Publikacija, Intege
         }
     }
 
+    /**
+     * Traži knjigu po ISBN-u (točno podudaranje).
+     *
+     * @param isbn ISBN koji se traži
+     * @return publikacija ili prazan {@code Optional}
+     * @throws PristupBaziException ako čitanje ne uspije
+     */
     public Optional<Publikacija> findByIsbn(String isbn) throws PristupBaziException {
         try (Connection veza = baza.otvori();
              PreparedStatement izjava = veza.prepareStatement(SELECT + " WHERE isbn = ?")) {
@@ -139,7 +161,14 @@ public class JdbcPublikacijaRepository implements Repository<Publikacija, Intege
 
     // ---------- Metode za rad unutar tuđe veze (transakcije) ----------
 
-    /** Sprema na već otvorenoj vezi; pozivatelj odlučuje o potvrdi (commit). */
+    /**
+     * Sprema publikaciju (umetanje ili izmjena) unutar tuđe veze.
+     *
+     * @param veza otvorena veza; transakciju vodi pozivatelj (metoda je ne zatvara)
+     * @param publikacija publikacija za spremanje
+     * @return spremljena publikacija
+     * @throws PristupBaziException ako spremanje ne uspije
+     */
     public Publikacija save(Connection veza, Publikacija publikacija) throws PristupBaziException {
         try (PreparedStatement izjava = veza.prepareStatement(UPSERT)) {
             popuni(izjava, publikacija);
@@ -150,7 +179,14 @@ public class JdbcPublikacijaRepository implements Repository<Publikacija, Intege
         }
     }
 
-    /** Grupno izvršavanje (batch): jedna pripremljena naredba, mnogo redaka. */
+    /**
+     * Sprema više publikacija grupnim izvršavanjem unutar tuđe veze.
+     *
+     * @param veza otvorena veza; transakciju vodi pozivatelj (metoda je ne zatvara)
+     * @param publikacije publikacije za spremanje
+     * @return broj spremljenih publikacija
+     * @throws PristupBaziException ako spremanje ne uspije
+     */
     public int saveAll(Connection veza, Collection<? extends Publikacija> publikacije)
             throws PristupBaziException {
         try (PreparedStatement izjava = veza.prepareStatement(UPSERT)) {
@@ -168,7 +204,9 @@ public class JdbcPublikacijaRepository implements Repository<Publikacija, Intege
     /**
      * Skupno spremanje u JEDNOJ transakciji: ili se spreme svi retci ili nijedan.
      *
+     * @param publikacije publikacije za spremanje
      * @return broj spremljenih publikacija
+     * @throws PristupBaziException ako spremanje ne uspije (tada se ništa ne sprema)
      */
     public int saveAll(Collection<? extends Publikacija> publikacije) throws PristupBaziException {
         try (Connection veza = baza.otvori()) {
@@ -190,7 +228,12 @@ public class JdbcPublikacijaRepository implements Repository<Publikacija, Intege
      * Mijenja dostupnost SAMO ako je trenutno stanje ono koje očekujemo.
      * Time se u bazi sprječava da dvije posudbe zauzmu istu publikaciju.
      *
+     * @param veza otvorena veza (transakciju vodi pozivatelj)
+     * @param id identifikator publikacije
+     * @param ocekivana stanje dostupnosti koje se očekuje prije promjene
+     * @param nova stanje dostupnosti koje se upisuje
      * @return true ako je točno jedan redak promijenjen
+     * @throws PristupBaziException ako baza javi grešku
      */
     public boolean promijeniDostupnost(Connection veza, int id, boolean ocekivana, boolean nova)
             throws PristupBaziException {
@@ -219,22 +262,25 @@ public class JdbcPublikacijaRepository implements Repository<Publikacija, Intege
         Integer mjesec = null;
         Integer trajanje = null;
 
-        if (p instanceof Knjiga k) {
-            vrsta = "KNJIGA";
-            autor = k.getAutor();
-            isbn = k.getIsbn();
-            brojStranica = k.getBrojStranica();
-            zanr = k.getZanr();
-        } else if (p instanceof Casopis c) {
-            vrsta = "CASOPIS";
-            brojIzdanja = c.getBrojIzdanja();
-            mjesec = c.getMjesecIzdanja();
-        } else if (p instanceof DVD d) {
-            vrsta = "DVD";
-            trajanje = d.getTrajanjeMinuta();
-            redatelj = d.getRedatelj();
-        } else {
-            throw new SQLException("Nepoznata vrsta publikacije: " + p.getClass().getSimpleName());
+        // Zapečaćena hijerarhija: switch pokriva sve vrste, pa nije potrebna default grana
+        switch (p) {
+            case Knjiga k -> {
+                vrsta = "KNJIGA";
+                autor = k.getAutor();
+                isbn = k.getIsbn();
+                brojStranica = k.getBrojStranica();
+                zanr = k.getZanr();
+            }
+            case Casopis c -> {
+                vrsta = "CASOPIS";
+                brojIzdanja = c.getBrojIzdanja();
+                mjesec = c.getMjesecIzdanja();
+            }
+            case DVD d -> {
+                vrsta = "DVD";
+                trajanje = d.getTrajanjeMinuta();
+                redatelj = d.getRedatelj();
+            }
         }
 
         izjava.setInt(1, p.getId());

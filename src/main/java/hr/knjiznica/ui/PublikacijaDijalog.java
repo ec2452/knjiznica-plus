@@ -19,7 +19,12 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 
-/** Dijalog s formom za dodavanje i uređivanje publikacije (knjiga, časopis ili DVD). */
+/**
+ * Dijalog s formom za dodavanje i uređivanje publikacije (knjiga, časopis ili DVD).
+ *
+ * @author Ema Čurla
+ * @version 1.0
+ */
 public final class PublikacijaDijalog {
 
     private static final String KNJIGA = "Knjiga";
@@ -37,7 +42,10 @@ public final class PublikacijaDijalog {
     }
 
     /**
-     * @param postojeca publikacija koju uređujemo, ili null za dodavanje nove
+     * Prikazuje dijalog za dodavanje ili uređivanje publikacije i čeka odgovor.
+     *
+     * @param katalog katalog u kojem se provjerava jedinstvenost ISBN-a
+     * @param postojeca publikacija koju uređujemo, ili {@code null} za dodavanje nove
      * @return nova ili izmijenjena publikacija; prazno ako je korisnik odustao
      */
     public static Optional<Publikacija> prikazi(KatalogServis katalog, Publikacija postojeca) {
@@ -101,8 +109,7 @@ public final class PublikacijaDijalog {
                 new javafx.scene.layout.ColumnConstraints(160),
                 new javafx.scene.layout.ColumnConstraints(320));
         dijalog.getDialogPane().setContent(mreza);
-        dijalog.getDialogPane().getStylesheets()
-                .add(PublikacijaDijalog.class.getResource("/knjiznica.css").toExternalForm());
+        Tema.primijeni(dijalog.getDialogPane());
 
         // Prikaži samo polja koja vrijede za odabranu vrstu
         Runnable prikaziPolja = () -> {
@@ -129,26 +136,31 @@ public final class PublikacijaDijalog {
                 ovisnosti.toArray(new Observable[0]));
         dijalog.getDialogPane().lookupButton(spremi).disableProperty().bind(sveValjano.not());
 
-        // Pri uređivanju: popuni polja; vrsta i ISBN se ne mijenjaju
+        // Pri uređivanju: popuni polja; vrsta i ISBN se ne mijenjaju.
+        // Hijerarhija je sealed, pa switch s uzorcima ne treba default granu.
         if (uredjivanje) {
             naslov.postavi(postojeca.getNaslov());
             godina.postavi(String.valueOf(postojeca.getGodinaIzdanja()));
             vrsta.setDisable(true);
-            if (postojeca instanceof Knjiga k) {
-                vrsta.setValue(KNJIGA);
-                autor.postavi(k.getAutor());
-                isbn.postavi(k.getIsbn());
-                isbn.onemoguci(true);
-                stranice.postavi(String.valueOf(k.getBrojStranica()));
-                zanr.postavi(k.getZanr());
-            } else if (postojeca instanceof Casopis c) {
-                vrsta.setValue(CASOPIS);
-                brojIzdanja.postavi(String.valueOf(c.getBrojIzdanja()));
-                mjesec.postavi(String.valueOf(c.getMjesecIzdanja()));
-            } else if (postojeca instanceof DVD d) {
-                vrsta.setValue(DVD_VRSTA);
-                trajanje.postavi(String.valueOf(d.getTrajanjeMinuta()));
-                redatelj.postavi(d.getRedatelj());
+            switch (postojeca) {
+                case Knjiga k -> {
+                    vrsta.setValue(KNJIGA);
+                    autor.postavi(k.getAutor());
+                    isbn.postavi(k.getIsbn());
+                    isbn.onemoguci(true);
+                    stranice.postavi(String.valueOf(k.getBrojStranica()));
+                    zanr.postavi(k.getZanr());
+                }
+                case Casopis c -> {
+                    vrsta.setValue(CASOPIS);
+                    brojIzdanja.postavi(String.valueOf(c.getBrojIzdanja()));
+                    mjesec.postavi(String.valueOf(c.getMjesecIzdanja()));
+                }
+                case DVD d -> {
+                    vrsta.setValue(DVD_VRSTA);
+                    trajanje.postavi(String.valueOf(d.getTrajanjeMinuta()));
+                    redatelj.postavi(d.getRedatelj());
+                }
             }
         }
 

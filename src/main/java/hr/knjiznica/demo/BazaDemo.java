@@ -21,9 +21,21 @@ import java.util.List;
  * Privremena klasa za provjeru baze podataka. Pri svakom pokretanju briše staru bazu
  * i gradi novu; na kraju ostavlja datoteku podaci/knjiznica.db da je možeš otvoriti
  * u DB Browseru for SQLite. Trajnost podataka provjerava klasa BazaProvjera.
+ *
+ * @author Ema Čurla
+ * @version 1.0
  */
 public class BazaDemo {
+/** Samo za pokretanje iz naredbenog retka; objekt se ne stvara. */
+private BazaDemo() {
+}
 
+    /**
+     * Pokreće demonstraciju baze: stvara novu bazu, sprema i čita podatke i ispisuje što se događa.
+     *
+     * @param args argumenti naredbenog retka (ne koriste se)
+     * @throws Exception ako demonstracija naiđe na grešku (baza, datoteka, niti)
+     */
     public static void main(String[] args) throws Exception {
         Path datoteka = Path.of("podaci", "knjiznica.db");
         Files.deleteIfExists(datoteka); // početak od nule

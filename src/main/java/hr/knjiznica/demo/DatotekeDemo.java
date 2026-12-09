@@ -22,9 +22,21 @@ import java.util.Map;
 /**
  * Privremena klasa za provjeru rada s datotekama.
  * Sve datoteke nastaju u mapi "podaci" u korijenu projekta.
+ *
+ * @author Ema Čurla
+ * @version 1.0
  */
 public class DatotekeDemo {
+/** Samo za pokretanje iz naredbenog retka; objekt se ne stvara. */
+private DatotekeDemo() {
+}
 
+    /**
+     * Pokreće demonstraciju rada s datotekama (CSV, postavke, sigurnosna kopija, izvještaj) i ispisuje rezultate.
+     *
+     * @param args argumenti naredbenog retka (ne koriste se)
+     * @throws Exception ako demonstracija naiđe na grešku (baza, datoteka, niti)
+     */
     public static void main(String[] args) throws Exception {
         Path mapa = Path.of("podaci"); // putanja se gradi kroz Path, ne spajanjem teksta
 

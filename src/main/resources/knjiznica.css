@@ -19,6 +19,10 @@
 .menu-bar { -fx-background-color: #ffffff; -fx-border-color: #e6e8f0; -fx-border-width: 0 0 1 0; -fx-padding: 2 6 2 6; }
 .menu-bar .label { -fx-text-fill: #3a4157; }
 
+/* ---------- Ikone (SVG oblici iz klase Ikone) ---------- */
+.ikona { -fx-fill: transparent; -fx-stroke: #4f46e5; -fx-stroke-width: 1.5; -fx-stroke-line-cap: round; -fx-stroke-line-join: round; }
+.button .ikona { -fx-stroke: #4f46e5; }
+
 /* ---------- Bočni izbornik ---------- */
 .bocni-izbornik { -fx-background-color: #1f2544; -fx-padding: 22 14 14 14; }
 .logo { -fx-text-fill: #ffffff; -fx-font-size: 22px; -fx-font-weight: bold; -fx-padding: 0 0 0 8; }

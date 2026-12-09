@@ -9,6 +9,9 @@ import java.sql.Types;
 
 /**
  * Sitne pomoćne metode zajedničke svim JDBC repozitorijima (vidljive samo u ovom paketu).
+ *
+ * @author Ema Čurla
+ * @version 1.0
  */
 final class JdbcPomocnik {
 

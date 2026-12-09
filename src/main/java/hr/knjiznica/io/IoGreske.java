@@ -12,6 +12,9 @@ import java.nio.file.Path;
 
 /**
  * Pomoćne metode za rad s greškama datoteka. Vidljiva je samo unutar paketa io.
+ *
+ * @author Ema Čurla
+ * @version 1.0
  */
 final class IoGreske {
 

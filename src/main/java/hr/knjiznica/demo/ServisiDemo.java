@@ -12,9 +12,21 @@ import java.time.LocalDate;
 
 /**
  * Privremena klasa za provjeru servisa.
+ *
+ * @author Ema Čurla
+ * @version 1.0
  */
 public class ServisiDemo {
+/** Samo za pokretanje iz naredbenog retka; objekt se ne stvara. */
+private ServisiDemo() {
+}
 
+    /**
+     * Pokreće demonstraciju servisa (katalog, članovi, posudbe, red čekanja) i ispisuje rezultate.
+     *
+     * @param args argumenti naredbenog retka (ne koriste se)
+     * @throws KnjiznicaException ako neka radnja demonstracije ne uspije
+     */
     public static void main(String[] args) throws KnjiznicaException {
         KatalogServis katalog = new KatalogServis();
         ClanServis clanovi = new ClanServis();

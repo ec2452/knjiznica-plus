@@ -7,7 +7,16 @@ import java.util.concurrent.*;
 import java.util.concurrent.atomic.AtomicInteger;
 import java.util.concurrent.locks.ReentrantLock;
 
+/**
+ * Demonstracijska klasa za pokretanje iz naredbenog retka (nije dio aplikacije).
+ *
+ * @author Ema Čurla
+ * @version 1.0
+ */
 public class ViseNitnostDemo {
+/** Samo za pokretanje iz naredbenog retka; objekt se ne stvara. */
+private ViseNitnostDemo() {
+}
 
     // ---- Četiri verzije iste "posudbe zadnjeg primjerka" ----
     static class Nezasticena {
@@ -64,6 +73,12 @@ public class ViseNitnostDemo {
         return uspjesi.get();
     }
 
+    /**
+     * Pokreće demonstraciju višenitnosti: bazen niti, utrku na istoj publikaciji i zaštitu bravom.
+     *
+     * @param args argumenti naredbenog retka (ne koriste se)
+     * @throws Exception ako demonstracija naiđe na grešku (baza, datoteka, niti)
+     */
     public static void main(String[] args) throws Exception {
         System.out.println("=== 1. Pool, Callable, Future ===");
         try (PozadinskiZadaci pz = new PozadinskiZadaci(3)) {

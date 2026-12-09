@@ -7,6 +7,9 @@ import java.util.List;
 
 /**
  * Generičke pomoćne metode s ograničenjima tipova i wildcardima.
+ *
+ * @author Ema Čurla
+ * @version 1.0
  */
 public final class GenerickeMetode {
 
@@ -23,6 +26,9 @@ public final class GenerickeMetode {
      * {@code Comparable<Publikacija>}, dakle Knjiga NIJE {@code Comparable<Knjiga>}.
      * Sa {@code ? super T} to ipak radi.
      *
+     * @param lista popis elemenata (ne smije biti prazan)
+     * @param <T> tip elementa koji se može uspoređivati
+     * @return najveći element
      * @throws NeispravanUnosException ako je popis prazan
      */
     public static <T extends Comparable<? super T>> T najveci(List<? extends T> lista) {
@@ -38,7 +44,14 @@ public final class GenerickeMetode {
         return rezultat;
     }
 
-    /** Vraća par (najmanji, najveći) element popisa. */
+    /**
+     * Vraća par (najmanji, najveći) element popisa.
+     *
+     * @param lista popis elemenata (ne smije biti prazan)
+     * @param <T> tip elementa koji se može uspoređivati
+     * @return par najmanji i najveći element
+     * @throws NeispravanUnosException ako je popis prazan
+     */
     public static <T extends Comparable<? super T>> Par<T, T> minIMax(List<? extends T> lista) {
         if (lista == null || lista.isEmpty()) {
             throw new NeispravanUnosException("Popis ne smije biti prazan.");
@@ -61,6 +74,8 @@ public final class GenerickeMetode {
      * ali u njega ne smijemo ništa DODAVATI. Primjerice, ako je parametar zapravo
      * {@code List<Knjiga>}, dodavanje DVD-a bi pokvarilo popis. Kompajler ne zna
      * koji je stvarni tip, pa zabranjuje svako dodavanje (osim null).
+     *
+     * @param lista popis publikacija bilo koje podvrste; samo se čita
      */
     public static void ispisi(List<? extends Publikacija> lista) {
         for (Publikacija p : lista) {
@@ -78,6 +93,10 @@ public final class GenerickeMetode {
      *   <li>{@code odrediste} PRIMA elemente (u njega samo pišemo) pa je {@code ? super T}.</li>
      * </ul>
      * Tako se List&lt;Knjiga&gt; može kopirati u List&lt;Publikacija&gt; ili List&lt;Object&gt;.
+     *
+     * @param izvor popis iz kojeg se čita
+     * @param odrediste popis u koji se dodaju elementi
+     * @param <T> tip elemenata
      */
     public static <T> void kopiraj(List<? extends T> izvor, List<? super T> odrediste) {
         for (T element : izvor) {

@@ -15,9 +15,21 @@ import java.nio.file.Path;
 /**
  * Pokreni je NAKON BazaDemo, u NOVOM pokretanju programa: čita bazu koju je demo ostavio
  * i dokazuje da su podaci trajno spremljeni.
+ *
+ * @author Ema Čurla
+ * @version 1.0
  */
 public class BazaProvjera {
+/** Samo za pokretanje iz naredbenog retka; objekt se ne stvara. */
+private BazaProvjera() {
+}
 
+    /**
+     * Čita bazu koju je ostavio {@link BazaDemo} i ispisuje njezin sadržaj kao dokaz trajnosti podataka.
+     *
+     * @param args argumenti naredbenog retka (ne koriste se)
+     * @throws Exception ako demonstracija naiđe na grešku (baza, datoteka, niti)
+     */
     public static void main(String[] args) throws Exception {
         Path datoteka = Path.of("podaci", "knjiznica.db");
         if (!Files.exists(datoteka)) {

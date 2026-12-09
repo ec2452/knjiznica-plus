@@ -22,6 +22,12 @@ import java.util.concurrent.CancellationException;
  *
  * <p>Redak s greškom se preskače i prijavljuje u rezultatu, a uvoz se nastavlja.
  * Cijeli uvoz pada samo kad se datoteka uopće ne može pročitati.
+ *
+ * <p><b>Višenitnost:</b> klasa nema stanja pa je sigurna za istodobno korištenje; ne smije se
+ * zvati s JavaFX niti za velike datoteke (vidi {@code UvozKatalogaZadatak}).
+ *
+ * @author Ema Čurla
+ * @version 1.0
  */
 public final class CsvUvoz {
 
@@ -32,6 +38,11 @@ public final class CsvUvoz {
      * @param greske  poruke o preskočenim retcima (s brojem retka)
      */
     public record RezultatUvoza(int uvezeno, List<String> greske) {
+        /**
+         * Provjerava je li neki redak preskočen zbog greške.
+         *
+         * @return {@code true} ako postoji barem jedna poruka o grešci
+         */
         public boolean imaGresaka() {
             return !greske.isEmpty();
         }
@@ -40,6 +51,12 @@ public final class CsvUvoz {
     /** Javlja napredak uvoza. Poziva se iz niti koja radi uvoz (ne iz JavaFX niti). */
     @FunctionalInterface
     public interface NapredakListener {
+        /**
+         * Javlja napredak uvoza.
+         *
+         * @param obradeno koliko je redaka obrađeno
+         * @param ukupno koliko redaka ukupno ima
+         */
         void napredak(long obradeno, long ukupno);
     }
 
@@ -52,6 +69,9 @@ public final class CsvUvoz {
     /**
      * Čita CSV (UTF-8) i dodaje publikacije u katalog.
      *
+     * @param datoteka CSV datoteka za uvoz
+     * @param katalog katalog u koji se dodaju publikacije
+     * @return broj uvezenih redaka i poruke o preskočenim retcima
      * @throws DatotekaException ako datoteka ne postoji, nije čitljiva, prazna je
      *                           ili nije u UTF-8 kodiranju
      */
@@ -67,7 +87,11 @@ public final class CsvUvoz {
      * {@link CancellationException}. Provjera se radi svakih 100 redaka.
      *
      * @param listener prima (obrađeno redaka, ukupno redaka)
+     * @param datoteka CSV datoteka za uvoz
+     * @param katalog katalog u koji se dodaju publikacije
+     * @return broj uvezenih redaka i poruke o preskočenim retcima
      * @throws CancellationException ako je uvoz otkazan
+     * @throws DatotekaException ako datoteka ne postoji, nije čitljiva, prazna je ili nije u UTF-8
      */
     public static RezultatUvoza uvezi(Path datoteka, KatalogServis katalog,
                                       NapredakListener listener) throws DatotekaException {

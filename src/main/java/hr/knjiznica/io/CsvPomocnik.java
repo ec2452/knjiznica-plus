@@ -9,6 +9,9 @@ import java.util.List;
  * Čitanje i pisanje jednog retka CSV-a. Razdvojnik je točka-zarez (kao u hrvatskom Excelu).
  * Polje koje sadrži točka-zarez ili navodnike zapisuje se u navodnicima,
  * a navodnik unutar polja se udvostručuje.
+ *
+ * @author Ema Čurla
+ * @version 1.0
  */
 final class CsvPomocnik {
 

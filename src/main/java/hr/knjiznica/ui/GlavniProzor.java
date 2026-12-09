@@ -8,12 +8,14 @@ import hr.knjiznica.io.CsvIzvoz;
 import hr.knjiznica.io.IzvjestajPisac;
 import hr.knjiznica.io.SigurnosnaKopija;
 import hr.knjiznica.model.Publikacija;
+import hr.knjiznica.util.Dnevnik;
 import javafx.application.Platform;
 import javafx.geometry.Insets;
 import javafx.geometry.Pos;
 import javafx.scene.Node;
 import javafx.scene.Scene;
 import javafx.scene.control.*;
+import javafx.scene.input.KeyCombination;
 import javafx.scene.layout.BorderPane;
 import javafx.scene.layout.HBox;
 import javafx.scene.layout.Priority;
@@ -29,12 +31,22 @@ import java.util.List;
 import java.util.concurrent.Callable;
 import java.util.concurrent.TimeUnit;
 import java.util.function.Consumer;
+import java.util.logging.Level;
+import java.util.logging.Logger;
 
 /**
  * Glavni prozor: bočni izbornik, ekrani (katalog, članovi, posudbe, izvještaji) i statusna traka.
  * Dugotrajni poslovi (uvoz, izvoz, sigurnosna kopija) idu u pozadinu, a sučelje ostaje živo.
+ *
+ * <p><b>Višenitnost:</b> koristi se isključivo s JavaFX niti (JavaFX čvorovi nisu sigurni za druge niti).
+ * Pozadinski poslovi vraćaju rezultat na JavaFX nit preko {@code Platform.runLater}.
+ *
+ * @author Ema Čurla
+ * @version 1.0
  */
 public class GlavniProzor {
+
+    private static final Logger LOG = Dnevnik.za(GlavniProzor.class);
 
     private static final String[] NAZIVI_EKRANA = {"Katalog", "Članovi", "Posudbe", "Izvještaji"};
     private static final String[] OPISI_EKRANA = {
@@ -57,7 +69,14 @@ public class GlavniProzor {
     private final ProgressBar traka = new ProgressBar(0);
     private final Button otkazi = new Button("Otkaži");
     private UvozKatalogaZadatak trenutniUvoz;
+    private final Scene scena;
 
+    /**
+     * Gradi glavni prozor (izbornik, ekrane i statusnu traku) i pokreće provjeru kašnjenja.
+     *
+     * @param stage prozor aplikacije
+     * @param kontekst veza prema servisima i bazi
+     */
     public GlavniProzor(Stage stage, KnjiznicaKontekst kontekst) {
         this.stage = stage;
         this.kontekst = kontekst;
@@ -69,8 +88,8 @@ public class GlavniProzor {
         korijen.setBottom(izgradiStatusnuTraku());
         prikaziEkran(0);
 
-        Scene scena = new Scene(korijen, 1280, 780);
-        scena.getStylesheets().add(getClass().getResource("/knjiznica.css").toExternalForm());
+        scena = new Scene(korijen, 1280, 780);
+        Tema.primijeni(scena);
         stage.setTitle("Knjižnica+");
         stage.setScene(scena);
 
@@ -82,6 +101,7 @@ public class GlavniProzor {
         provjera.pokreni(0, 5, TimeUnit.SECONDS);
     }
 
+    /** Prikazuje prozor. */
     public void prikazi() {
         stage.show();
     }
@@ -109,10 +129,33 @@ public class GlavniProzor {
         MenuItem izlaz = new MenuItem("Izlaz");
         izlaz.setOnAction(e -> stage.close());
 
+        // Ikone i prečaci na tipkovnici
+        uvoz.setGraphic(Ikone.uvoz());
+        uvoz.setAccelerator(KeyCombination.keyCombination("Shortcut+O"));
+        izvoz.setGraphic(Ikone.izvoz());
+        izvoz.setAccelerator(KeyCombination.keyCombination("Shortcut+E"));
+        spremiKopiju.setGraphic(Ikone.spremi());
+        spremiKopiju.setAccelerator(KeyCombination.keyCombination("Shortcut+S"));
+        vratiKopiju.setGraphic(Ikone.vrati());
+        vratiKopiju.setAccelerator(KeyCombination.keyCombination("Shortcut+R"));
+        izlaz.setGraphic(Ikone.izlaz());
+
         Menu datoteka = new Menu("Datoteka");
         datoteka.getItems().addAll(uvoz, izvoz, new SeparatorMenuItem(),
                 spremiKopiju, vratiKopiju, new SeparatorMenuItem(), izlaz);
-        return new MenuBar(datoteka);
+
+        CheckMenuItem tamna = new CheckMenuItem("Tamna tema");
+        tamna.setGraphic(Ikone.tema());
+        tamna.setSelected(Tema.jeTamna());
+        tamna.setAccelerator(KeyCombination.keyCombination("Shortcut+D"));
+        tamna.setOnAction(e -> {
+            Tema.postavi(tamna.isSelected());
+            Tema.primijeni(scena);
+        });
+        Menu prikaz = new Menu("Prikaz");
+        prikaz.getItems().add(tamna);
+
+        return new MenuBar(datoteka, prikaz);
     }
 
     /** Tamni bočni izbornik s gumbima za ekrane. */
@@ -153,7 +196,7 @@ public class GlavniProzor {
     private Node izgradiSadrzaj() {
         kartice.getChildren().addAll(
                 new KatalogEkran(kontekst),
-                new ClanoviEkran(kontekst),
+                FxmlUcitavac.ucitaj("/fxml/clanovi.fxml", new ClanoviKontroler(kontekst)),
                 new PosudbeEkran(kontekst),
                 new IzvjestajiEkran(kontekst, this::izvozKataloga, this::spremiIzvjestaj));
 
@@ -208,9 +251,11 @@ public class GlavniProzor {
                     poUspjehu.accept(rezultat);
                 });
             } catch (Exception e) {
+                LOG.log(Level.WARNING, "Radnja nije uspjela: " + opis, e);
                 Platform.runLater(() -> {
                     kartice.setDisable(false);
                     status.setText("Spremno");
+                    kontekst.obavijesti();   // memorija je možda vraćena na stanje iz baze
                     Dijalozi.greska(e);
                 });
             }

@@ -18,6 +18,9 @@ import java.util.Map;
 /**
  * Piše tekstualni izvještaj o posudbama. Naziv datoteke sadrži današnji datum,
  * npr. {@code izvjestaj_posudbe_2026-12-05.txt}.
+ *
+ * @author Ema Čurla
+ * @version 1.0
  */
 public final class IzvjestajPisac {
 
@@ -28,7 +31,12 @@ public final class IzvjestajPisac {
     private IzvjestajPisac() {
     }
 
-    /** Naziv datoteke za zadani datum. */
+    /**
+     * Naziv datoteke za zadani datum.
+     *
+     * @param datum datum izvještaja
+     * @return naziv oblika {@code izvjestaj_posudbe_GGGG-MM-DD.txt}
+     */
     public static String imeDatoteke(LocalDate datum) {
         return "izvjestaj_posudbe_" + datum + ".txt";
     }

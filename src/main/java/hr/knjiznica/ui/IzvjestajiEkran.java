@@ -9,13 +9,27 @@ import javafx.scene.layout.VBox;
 
 import java.util.Map;
 
-/** Ekran 4: stupčasti grafikon najposuđivanijih naslova, kružni grafikon po vrstama i izvoz. */
-public class IzvjestajiEkran extends VBox {
+/**
+ * Ekran 4: stupčasti grafikon najposuđivanijih naslova, kružni grafikon po vrstama i izvoz.
+ *
+ * <p><b>Višenitnost:</b> koristi se isključivo s JavaFX niti (JavaFX čvorovi nisu sigurni za druge niti).
+ *
+ * @author Ema Čurla
+ * @version 1.0
+ */
+public final class IzvjestajiEkran extends VBox {
 
     private final KnjiznicaKontekst kontekst;
     private final BarChart<String, Number> stupcasti;
     private final PieChart kruzni = new PieChart();
 
+    /**
+     * Gradi ekran s grafikonima i gumbima za izvoz.
+     *
+     * @param kontekst veza prema servisima i bazi
+     * @param izvozKataloga radnja koja se izvršava klikom na izvoz kataloga
+     * @param izvjestajUDatoteku radnja koja se izvršava klikom na spremanje izvještaja
+     */
     public IzvjestajiEkran(KnjiznicaKontekst kontekst, Runnable izvozKataloga, Runnable izvjestajUDatoteku) {
         this.kontekst = kontekst;
         setSpacing(10);
@@ -29,15 +43,17 @@ public class IzvjestajiEkran extends VBox {
         osY.setTickLabelFormatter(new NumberAxis.DefaultFormatter(osY) {
             @Override
             public String toString(Number broj) {
-                return broj.doubleValue() == Math.rint(broj.doubleValue())
-                        ? String.valueOf(broj.intValue()) : "";
+                double vrijednost = broj.doubleValue();
+                // tolerancija: oznake osi mogu biti npr. 0,9999999999999999 umjesto 1
+                return Math.abs(vrijednost - Math.rint(vrijednost)) < 1e-9
+                        ? String.valueOf((long) Math.rint(vrijednost)) : "";
             }
         });
         stupcasti = new BarChart<>(osX, osY);
         stupcasti.setTitle("Najposuđivaniji naslovi");
         stupcasti.setLegendVisible(false);
         stupcasti.setAnimated(false);
-        stupcasti.setCategoryGap(80);
+        stupcasti.setCategoryGap(30);   // veći razmak pretvara stupce u tanke crte
 
         kruzni.setTitle("Posudbe po vrsti publikacije");
         kruzni.setAnimated(false);
@@ -60,6 +76,7 @@ public class IzvjestajiEkran extends VBox {
         osvjezi();
     }
 
+    /** Ponovno računa grafikone iz trenutnih podataka (poziva se nakon svake promjene). */
     public void osvjezi() {
         XYChart.Series<String, Number> serija = new XYChart.Series<>();
         for (Map.Entry<String, Long> unos : kontekst.posudbe().topNajposudivanijih(5)) {

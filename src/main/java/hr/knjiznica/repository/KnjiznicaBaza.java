@@ -24,6 +24,12 @@ import static hr.knjiznica.repository.JdbcPomocnik.ponisti;
  * servisa spremi u bazu ili iz nje učita.
  *
  * <p>Redovi čekanja se NE spremaju u bazu (ostaju samo u memoriji).
+ *
+ * <p><b>Višenitnost:</b> sama nema promjenjivo stanje; pozivi spremiSve i ucitajSve trebaju se
+ * izvoditi s jedne niti u isto vrijeme, jer čitaju kolekcije servisa.
+ *
+ * @author Ema Čurla
+ * @version 1.0
  */
 public class KnjiznicaBaza {
 
@@ -32,7 +38,12 @@ public class KnjiznicaBaza {
     private final JdbcClanRepository clanovi;
     private final JdbcPosudbaRepository posudbe;
 
-    /** Pri stvaranju osigurava da tablice postoje (prvo pokretanje stvara bazu). */
+    /**
+     * Pri stvaranju osigurava da tablice postoje (prvo pokretanje stvara bazu).
+     *
+     * @param baza izvor veza prema bazi
+     * @throws PristupBaziException ako se baza ne može otvoriti ili shema stvoriti
+     */
     public KnjiznicaBaza(DatabaseConnection baza) throws PristupBaziException {
         this.baza = baza;
         baza.inicijaliziraj();
@@ -41,14 +52,29 @@ public class KnjiznicaBaza {
         this.posudbe = new JdbcPosudbaRepository(baza, publikacije, clanovi);
     }
 
+    /**
+     * Vraća repozitorij publikacija.
+     *
+     * @return repozitorij publikacija
+     */
     public JdbcPublikacijaRepository publikacije() {
         return publikacije;
     }
 
+    /**
+     * Vraća repozitorij članova.
+     *
+     * @return repozitorij članova
+     */
     public JdbcClanRepository clanovi() {
         return clanovi;
     }
 
+    /**
+     * Vraća repozitorij posudbi.
+     *
+     * @return repozitorij posudbi
+     */
     public JdbcPosudbaRepository posudbe() {
         return posudbe;
     }
@@ -57,6 +83,11 @@ public class KnjiznicaBaza {
      * Sprema (dodaje ili ažurira) cijelo stanje servisa u JEDNOJ transakciji, grupnim izvršavanjem.
      * Redoslijed je bitan zbog stranih ključeva: prvo publikacije i članovi, pa posudbe.
      * Brisanje iz memorije se ovdje NE prenosi u bazu; za to služi deleteById.
+     *
+     * @param katalog katalog čije se publikacije spremaju
+     * @param clanServis članovi koji se spremaju
+     * @param posudbaServis posudbe koje se spremaju
+     * @throws PristupBaziException ako spremanje ne uspije (transakcija se poništava)
      */
     public void spremiSve(KatalogServis katalog, ClanServis clanServis, PosudbaServis posudbaServis)
             throws PristupBaziException {
@@ -76,7 +107,14 @@ public class KnjiznicaBaza {
         }
     }
 
-    /** Zamjenjuje sadržaj servisa onim što je u bazi. */
+    /**
+     * Zamjenjuje sadržaj servisa onim što je u bazi.
+     *
+     * @param katalog katalog koji se puni iz baze
+     * @param clanServis popis članova koji se puni iz baze
+     * @param posudbaServis posudbe koje se pune iz baze
+     * @throws PristupBaziException ako čitanje ne uspije ili podaci u bazi nisu valjani
+     */
     public void ucitajSve(KatalogServis katalog, ClanServis clanServis, PosudbaServis posudbaServis)
             throws PristupBaziException {
         List<Publikacija> svePublikacije = publikacije.findAll();

@@ -13,9 +13,21 @@ import java.util.List;
 
 /**
  * Privremena klasa za provjeru modela i iznimki.
+ *
+ * @author Ema Čurla
+ * @version 1.0
  */
 public class ModelDemo {
+/** Samo za pokretanje iz naredbenog retka; objekt se ne stvara. */
+private ModelDemo() {
+}
 
+    /**
+     * Pokreće demonstraciju modela (publikacije, članovi, posudbe, zakasnine) i ispisuje rezultate.
+     *
+     * @param args argumenti naredbenog retka (ne koriste se)
+     * @throws PublikacijaNedostupnaException ako demonstracija pokuša posuditi već posuđenu publikaciju
+     */
     public static void main(String[] args) throws PublikacijaNedostupnaException {
         // 1. Polimorfizam
         List<Publikacija> katalog = new ArrayList<>();

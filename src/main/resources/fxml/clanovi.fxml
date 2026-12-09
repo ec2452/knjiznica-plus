@@ -1,0 +1,82 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.control.Button?>
+<?import javafx.scene.control.ComboBox?>
+<?import javafx.scene.control.Label?>
+<?import javafx.scene.control.Separator?>
+<?import javafx.scene.control.TableColumn?>
+<?import javafx.scene.control.TableView?>
+<?import javafx.scene.layout.ColumnConstraints?>
+<?import javafx.scene.layout.GridPane?>
+<?import javafx.scene.layout.HBox?>
+<?import javafx.scene.layout.VBox?>
+<?import javafx.scene.control.TextField?>
+
+<!--
+    VIEW ekrana "Članovi" (MVC): ovdje je samo izgled. Logika je u ClanoviKontroler,
+    a podaci u modelu (Clan, ClanServis) kojem se pristupa preko KnjiznicaKontekst.
+    Boje i razmaci dolaze iz knjiznica.css preko styleClass atributa.
+-->
+<HBox spacing="14" xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1"
+      fx:controller="hr.knjiznica.ui.ClanoviKontroler">
+    <padding>
+        <Insets top="14" right="14" bottom="14" left="14"/>
+    </padding>
+
+    <!-- Lijevo: popis svih članova -->
+    <VBox spacing="10" HBox.hgrow="ALWAYS">
+        <TextField fx:id="pretraga" promptText="Pretraži članove po imenu, prezimenu, e-pošti ili vrsti..."/>
+        <TableView fx:id="tablica" VBox.vgrow="ALWAYS">
+            <columns>
+                <TableColumn fx:id="stupacIme" text="Ime" prefWidth="110"/>
+                <TableColumn fx:id="stupacPrezime" text="Prezime" prefWidth="130"/>
+                <TableColumn fx:id="stupacEmail" text="E-pošta" prefWidth="200"/>
+                <TableColumn fx:id="stupacVrsta" text="Vrsta" prefWidth="100"/>
+                <TableColumn fx:id="stupacClanOd" text="Član od" prefWidth="100"/>
+            </columns>
+        </TableView>
+    </VBox>
+
+    <!-- Desno: forma i aktivne posudbe odabranog člana -->
+    <VBox spacing="10" styleClass="kartica" prefWidth="370" minWidth="370">
+        <padding>
+            <Insets top="18" right="18" bottom="18" left="18"/>
+        </padding>
+
+        <Label fx:id="naslovForme" text="Novi član" styleClass="podnaslov"/>
+
+        <GridPane hgap="10" vgap="8">
+            <columnConstraints>
+                <ColumnConstraints minWidth="80"/>
+                <ColumnConstraints hgrow="ALWAYS"/>
+            </columnConstraints>
+            <Label text="Ime" GridPane.rowIndex="0" GridPane.columnIndex="0"/>
+            <!-- Polja s validacijom (klasa Polje) ubacuju se u ova mjesta iz kontrolera -->
+            <VBox fx:id="imeMjesto" GridPane.rowIndex="0" GridPane.columnIndex="1"/>
+            <Label text="Prezime" GridPane.rowIndex="1" GridPane.columnIndex="0"/>
+            <VBox fx:id="prezimeMjesto" GridPane.rowIndex="1" GridPane.columnIndex="1"/>
+            <Label text="E-pošta" GridPane.rowIndex="2" GridPane.columnIndex="0"/>
+            <VBox fx:id="emailMjesto" GridPane.rowIndex="2" GridPane.columnIndex="1"/>
+            <Label text="Vrsta člana" GridPane.rowIndex="3" GridPane.columnIndex="0"/>
+            <ComboBox fx:id="vrsta" GridPane.rowIndex="3" GridPane.columnIndex="1"/>
+        </GridPane>
+
+        <HBox spacing="8">
+            <Button fx:id="spremiGumb" text="Spremi" styleClass="primarni" onAction="#spremi"/>
+            <Button text="Novi član" onAction="#novi"/>
+            <Button fx:id="obrisiGumb" text="Obriši" styleClass="opasan" onAction="#obrisi"/>
+        </HBox>
+
+        <Separator/>
+
+        <Label text="Aktivne posudbe odabranog člana" styleClass="podnaslov"/>
+        <TableView fx:id="tablicaPosudbi" prefHeight="160">
+            <columns>
+                <TableColumn fx:id="stupacPublikacija" text="Publikacija"/>
+                <TableColumn fx:id="stupacRok" text="Rok"/>
+                <TableColumn fx:id="stupacKasnjenje" text="Kašnjenje"/>
+            </columns>
+        </TableView>
+    </VBox>
+</HBox>

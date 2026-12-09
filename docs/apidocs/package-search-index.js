@@ -1,0 +1,1 @@
+packageSearchIndex = [{"l":"All Packages","u":"allpackages-index.html","k":"18"},{"l":"hr.knjiznica"},{"l":"hr.knjiznica.concurrent"},{"l":"hr.knjiznica.demo"},{"l":"hr.knjiznica.exception"},{"l":"hr.knjiznica.io"},{"l":"hr.knjiznica.model"},{"l":"hr.knjiznica.repository"},{"l":"hr.knjiznica.service"},{"l":"hr.knjiznica.ui"},{"l":"hr.knjiznica.util"}];updateSearchResults();

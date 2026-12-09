@@ -21,6 +21,12 @@ import java.util.List;
  *
  * <p>Svaka operacija otvara svoju vezu i zatvara je (try-with-resources). SQLite je
  * datoteka, pa je otvaranje veze jeftino.
+ *
+ * <p><b>Višenitnost:</b> objekt je nepromjenjiv (samo URL), a svaka veza je zasebna,
+ * pa je siguran za istodobno korištenje iz više niti.
+ *
+ * @author Ema Čurla
+ * @version 1.0
  */
 public final class DatabaseConnection {
 
@@ -75,7 +81,10 @@ public final class DatabaseConnection {
     private final String url;
 
     /**
+     * Stvara objekt koji otvara veze prema zadanoj bazi.
+     *
      * @param url JDBC URL, npr. {@code jdbc:sqlite:knjiznica.db} (vrijednost iz Postavke)
+     * @throws NeispravanUnosException ako je URL {@code null} ili prazan
      */
     public DatabaseConnection(String url) {
         if (url == null || url.isBlank()) {
@@ -86,6 +95,10 @@ public final class DatabaseConnection {
 
     /**
      * Priprema vezu za bazu u zadanoj datoteci; mapa se stvara ako ne postoji.
+     *
+     * @param datoteka datoteka baze (stvara se pri prvom otvaranju)
+     * @return objekt koji otvara veze prema toj datoteci
+     * @throws PristupBaziException ako se mapa ne može stvoriti
      */
     public static DatabaseConnection zaDatoteku(Path datoteka) throws PristupBaziException {
         Path apsolutna = datoteka.toAbsolutePath();
@@ -100,6 +113,11 @@ public final class DatabaseConnection {
         return new DatabaseConnection("jdbc:sqlite:" + apsolutna);
     }
 
+    /**
+     * Vraća JDBC adresu baze.
+     *
+     * @return adresa baze
+     */
     public String getUrl() {
         return url;
     }
@@ -109,6 +127,9 @@ public final class DatabaseConnection {
      *
      * <p>SQLite po zadanome NE provjerava strane ključeve, pa ih moramo uključiti
      * na svakoj novoj vezi.
+     *
+     * @return nova veza s uključenim stranim ključevima
+     * @throws PristupBaziException ako se veza ne može otvoriti
      */
     public Connection otvori() throws PristupBaziException {
         Connection veza = null;
@@ -130,7 +151,11 @@ public final class DatabaseConnection {
         }
     }
 
-    /** Stvara tablice ako ne postoje. Siguran je za svako pokretanje programa. */
+    /**
+     * Stvara tablice ako ne postoje. Siguran je za svako pokretanje programa.
+     *
+     * @throws PristupBaziException ako stvaranje tablica ne uspije
+     */
     public void inicijaliziraj() throws PristupBaziException {
         try (Connection veza = otvori(); Statement izjava = veza.createStatement()) {
             for (String naredba : SHEMA) {

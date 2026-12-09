@@ -16,9 +16,21 @@ import static hr.knjiznica.util.GenerickeMetode.*;
 
 /**
  * Privremena klasa za provjeru generičkog programiranja.
+ *
+ * @author Ema Čurla
+ * @version 1.0
  */
 public class GenerikaDemo {
+/** Samo za pokretanje iz naredbenog retka; objekt se ne stvara. */
+private GenerikaDemo() {
+}
 
+    /**
+     * Pokreće demonstraciju generičkih klasa i metoda i ispisuje rezultate.
+     *
+     * @param args argumenti naredbenog retka (ne koriste se)
+     * @throws Exception ako demonstracija naiđe na grešku (baza, datoteka, niti)
+     */
     public static void main(String[] args) throws Exception {
         System.out.println("--- 1. Jedno sučelje, tri repozitorija ---");
         PublikacijaRepository pubRepo = new PublikacijaRepository();

@@ -14,8 +14,12 @@ import java.util.function.Function;
  *
  * <p>{@link LinkedHashMap} čuva redoslijed spremanja, a traženje po ključu je brzo.
  *
+ * <p><b>Višenitnost:</b> nije sigurna za istodobni pristup (obična {@link LinkedHashMap}).
+ *
  * @param <T>  tip entiteta
  * @param <ID> tip ključa
+ * @author Ema Čurla
+ * @version 1.0
  */
 public class MemorijskiRepository<T, ID> implements Repository<T, ID> {
 
@@ -23,7 +27,9 @@ public class MemorijskiRepository<T, ID> implements Repository<T, ID> {
     private final Function<T, ID> izvlacenjeKljuca;
 
     /**
-     * @param izvlacenjeKljuca funkcija koja iz entiteta izvlači ključ (npr. Clan::getId)
+     * Stvara prazan repozitorij.
+     *
+     * @param izvlacenjeKljuca funkcija koja iz entiteta izvlači ključ (npr. {@code Clan::getId})
      */
     public MemorijskiRepository(Function<T, ID> izvlacenjeKljuca) {
         this.izvlacenjeKljuca = izvlacenjeKljuca;

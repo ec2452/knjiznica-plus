@@ -16,8 +16,15 @@ import javafx.util.StringConverter;
 
 import java.time.format.DateTimeFormatter;
 
-/** Ekran 3: posudi i vrati, tablica aktivnih posudbi s označenim kašnjenjima. */
-public class PosudbeEkran extends VBox {
+/**
+ * Ekran 3: posudi, vrati i produlji; tablica aktivnih posudbi s označenim kašnjenjima.
+ *
+ * <p><b>Višenitnost:</b> koristi se isključivo s JavaFX niti (JavaFX čvorovi nisu sigurni za druge niti).
+ *
+ * @author Ema Čurla
+ * @version 1.0
+ */
+public final class PosudbeEkran extends VBox {
 
     private static final DateTimeFormatter DATUM = DateTimeFormatter.ofPattern("dd.MM.yyyy.");
     private static final PseudoClass KASNI = PseudoClass.getPseudoClass("kasni");
@@ -29,6 +36,11 @@ public class PosudbeEkran extends VBox {
     private final TableView<Posudba> tablica = new TableView<>();
     private final Label ukupnoZakasnine = new Label();
 
+    /**
+     * Gradi ekran posudbi.
+     *
+     * @param kontekst veza prema servisima i bazi
+     */
     public PosudbeEkran(KnjiznicaKontekst kontekst) {
         this.kontekst = kontekst;
         setSpacing(10);
@@ -72,6 +84,11 @@ public class PosudbeEkran extends VBox {
         vrati.disableProperty().bind(tablica.getSelectionModel().selectedItemProperty().isNull());
         vrati.setOnAction(e -> vrati());
 
+        Button produlji = new Button("Produlji odabranu");
+        produlji.setGraphic(Ikone.sat());
+        produlji.disableProperty().bind(tablica.getSelectionModel().selectedItemProperty().isNull());
+        produlji.setOnAction(e -> produlji());
+
         HBox gornji = new HBox(8, new Label("Član:"), clanBox, new Label("Publikacija:"), publikacijaBox, posudi);
         gornji.setAlignment(javafx.geometry.Pos.CENTER_LEFT);
         gornji.getStyleClass().add("kartica");
@@ -83,7 +100,7 @@ public class PosudbeEkran extends VBox {
         pomoc.getStyleClass().add("pomoc");
 
         VBox.setVgrow(tablica, Priority.ALWAYS);
-        getChildren().addAll(gornji, tablica, new HBox(12, vrati, ukupnoZakasnine), pomoc);
+        getChildren().addAll(gornji, tablica, new HBox(12, vrati, produlji, ukupnoZakasnine), pomoc);
 
         kontekst.naPromjenu(this::osvjezi);
         osvjezi();
@@ -95,6 +112,8 @@ public class PosudbeEkran extends VBox {
         tablica.getColumns().add(stupac("Član", 170, p -> p.getClan().getPunoIme()));
         tablica.getColumns().add(stupac("Posuđeno", 100, p -> p.getDatumPosudbe().format(DATUM)));
         tablica.getColumns().add(stupac("Rok", 100, p -> p.getRok().format(DATUM)));
+        tablica.getColumns().add(stupac("Produljeno", 90, p -> p.brojProduljenja() == 0
+                ? "-" : p.brojProduljenja() + " x"));
         tablica.getColumns().add(stupac("Kasni (dana)", 120, p -> String.valueOf(p.brojDanaKasnjenja())));
         tablica.getColumns().add(stupac("Zakasnina (EUR)", 120, p -> String.format("%.2f", p.iznosZakasnine())));
         tablica.setColumnResizePolicy(TableView.CONSTRAINED_RESIZE_POLICY);
@@ -132,6 +151,20 @@ public class PosudbeEkran extends VBox {
         }
     }
 
+    private void produlji() {
+        Posudba odabrana = tablica.getSelectionModel().getSelectedItem();
+        if (odabrana == null) {
+            return;
+        }
+        try {
+            Posudba produljena = kontekst.produlji(odabrana.getId());
+            Dijalozi.info("Posudba je produljena.\nNovi rok vraćanja: " + produljena.getRok().format(DATUM)
+                    + "\nProduljenja: " + produljena.brojProduljenja() + " od najviše " + Posudba.MAX_PRODULJENJA);
+        } catch (Exception e) {
+            Dijalozi.greska(e);
+        }
+    }
+
     private void vrati() {
         Posudba odabrana = tablica.getSelectionModel().getSelectedItem();
         if (odabrana == null) {
@@ -150,6 +183,7 @@ public class PosudbeEkran extends VBox {
         }
     }
 
+    /** Ponovno puni popise članova i dostupnih publikacija te tablicu aktivnih posudbi. */
     public void osvjezi() {
         Clan clan = clanBox.getValue();
         Publikacija publikacija = publikacijaBox.getValue();

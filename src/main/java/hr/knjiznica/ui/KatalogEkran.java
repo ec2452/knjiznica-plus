@@ -15,8 +15,15 @@ import javafx.scene.layout.HBox;
 import javafx.scene.layout.Priority;
 import javafx.scene.layout.VBox;
 
-/** Ekran 1: katalog publikacija s pretraživanjem, filtriranjem po vrsti i dodaj/uredi/obriši. */
-public class KatalogEkran extends VBox {
+/**
+ * Ekran 1: katalog publikacija s pretraživanjem, filtriranjem po vrsti i dodaj/uredi/obriši.
+ *
+ * <p><b>Višenitnost:</b> koristi se isključivo s JavaFX niti (JavaFX čvorovi nisu sigurni za druge niti).
+ *
+ * @author Ema Čurla
+ * @version 1.0
+ */
+public final class KatalogEkran extends VBox {
 
     private static final String SVE_VRSTE = "Sve vrste";
 
@@ -29,6 +36,11 @@ public class KatalogEkran extends VBox {
             FXCollections.observableArrayList(SVE_VRSTE, "Knjiga", "Časopis", "DVD"));
     private final Label brojac = new Label();
 
+    /**
+     * Gradi ekran kataloga.
+     *
+     * @param kontekst veza prema servisima i bazi
+     */
     public KatalogEkran(KnjiznicaKontekst kontekst) {
         this.kontekst = kontekst;
         setSpacing(10);
@@ -92,7 +104,11 @@ public class KatalogEkran extends VBox {
                 setText(null);
             }
         });
-        tablica.getColumns().addAll(naslov, autor, godina, vrsta, dostupnost);
+        tablica.getColumns().add(naslov);
+        tablica.getColumns().add(autor);
+        tablica.getColumns().add(godina);
+        tablica.getColumns().add(vrsta);
+        tablica.getColumns().add(dostupnost);
         tablica.setColumnResizePolicy(TableView.CONSTRAINED_RESIZE_POLICY);
         tablica.setPlaceholder(new Label("Nema publikacija koje odgovaraju pretrazi."));
 
@@ -110,24 +126,22 @@ public class KatalogEkran extends VBox {
         return s;
     }
 
+    /** Autor knjige, redatelj DVD-a ili "-" za časopis (switch s uzorcima, bez default grane). */
     private static String autor(Publikacija p) {
-        if (p instanceof Knjiga k) {
-            return k.getAutor();
-        }
-        if (p instanceof DVD d) {
-            return d.getRedatelj();
-        }
-        return "-";
+        return switch (p) {
+            case Knjiga k -> k.getAutor();
+            case DVD d -> d.getRedatelj();
+            case Casopis c -> "-";
+        };
     }
 
+    /** Naziv vrste za prikaz. Kompajler provjerava da su pokrivene sve vrste. */
     private static String vrsta(Publikacija p) {
-        if (p instanceof Knjiga) {
-            return "Knjiga";
-        }
-        if (p instanceof Casopis) {
-            return "Časopis";
-        }
-        return "DVD";
+        return switch (p) {
+            case Knjiga k -> "Knjiga";
+            case Casopis c -> "Časopis";
+            case DVD d -> "DVD";
+        };
     }
 
     private void primijeniFilter() {

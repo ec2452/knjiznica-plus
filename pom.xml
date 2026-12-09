@@ -7,11 +7,21 @@
     <groupId>hr.knjiznica</groupId>
     <artifactId>knjiznica</artifactId>
     <version>1.0-SNAPSHOT</version>
+    <name>Knjižnica+</name>
+    <description>Upravljanje knjižnicom: katalog, članovi, posudbe i izvještaji (JavaFX + SQLite).</description>
 
     <properties>
-        <maven.compiler.source>21</maven.compiler.source>
-        <maven.compiler.target>21</maven.compiler.target>
+        <!-- release 21: prevodi točno prema API-ju Jave 21 (ispravnije od zasebnih source/target) -->
+        <maven.compiler.release>21</maven.compiler.release>
         <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
+
+        <surefire.version>3.2.5</surefire.version>
+        <jacoco.version>0.8.12</jacoco.version>
+        <javadoc.version>3.6.3</javadoc.version>
+        <shade.version>3.5.2</shade.version>
+
+        <!-- Prazna zadana vrijednost: surefire ispod koristi @{argLine}, a JaCoCo ga dopunjava svojim agentom -->
+        <argLine></argLine>
     </properties>
 
     <dependencies>
@@ -31,6 +41,7 @@
             <version>3.45.1.0</version>
         </dependency>
         <dependency>
+            <!-- Uključuje i junit-jupiter-params (@ParameterizedTest) -->
             <groupId>org.junit.jupiter</groupId>
             <artifactId>junit-jupiter</artifactId>
             <version>5.10.2</version>
@@ -46,6 +57,113 @@
                 <version>0.0.8</version>
                 <configuration>
                     <mainClass>hr.knjiznica.Main</mainClass>
+                </configuration>
+            </plugin>
+
+            <!-- Testovi: mvn test (izvještaj u target/surefire-reports) -->
+            <plugin>
+                <groupId>org.apache.maven.plugins</groupId>
+                <artifactId>maven-surefire-plugin</artifactId>
+                <version>${surefire.version}</version>
+                <configuration>
+                    <!-- @{argLine} = agent koji postavlja JaCoCo; UTF-8 za hrvatska slova u testovima -->
+                    <argLine>@{argLine} -Dfile.encoding=UTF-8</argLine>
+                    <trimStackTrace>false</trimStackTrace>
+                </configuration>
+            </plugin>
+
+            <!-- Pokrivenost testovima: nakon mvn test otvori target/site/jacoco/index.html -->
+            <plugin>
+                <groupId>org.jacoco</groupId>
+                <artifactId>jacoco-maven-plugin</artifactId>
+                <version>${jacoco.version}</version>
+                <configuration>
+                    <excludes>
+                        <!-- Demo programi i ulazne točke nisu dio logike koju testiramo -->
+                        <exclude>hr/knjiznica/demo/**</exclude>
+                        <exclude>hr/knjiznica/Main.class</exclude>
+                        <exclude>hr/knjiznica/Pokretac.class</exclude>
+                    </excludes>
+                </configuration>
+                <executions>
+                    <execution>
+                        <id>agent</id>
+                        <goals>
+                            <goal>prepare-agent</goal>
+                        </goals>
+                    </execution>
+                    <execution>
+                        <id>izvjestaj</id>
+                        <phase>test</phase>
+                        <goals>
+                            <goal>report</goal>
+                        </goals>
+                    </execution>
+                </executions>
+            </plugin>
+
+            <!--
+                Izvedivi JAR: mvn package stvara target/knjiznica-plus.jar sa SVIM ovisnostima
+                (JavaFX, SQLite). Pokreće se s: java -jar target/knjiznica-plus.jar
+                ili dvoklikom, ako je Java 21 instalirana. Glavna klasa je Pokretac, a ne Main (vidi Pokretac.java).
+            -->
+            <plugin>
+                <groupId>org.apache.maven.plugins</groupId>
+                <artifactId>maven-shade-plugin</artifactId>
+                <version>${shade.version}</version>
+                <executions>
+                    <execution>
+                        <phase>package</phase>
+                        <goals>
+                            <goal>shade</goal>
+                        </goals>
+                        <configuration>
+                            <finalName>knjiznica-plus</finalName>
+                            <createDependencyReducedPom>false</createDependencyReducedPom>
+                            <filters>
+                                <filter>
+                                    <artifact>*:*</artifact>
+                                    <excludes>
+                                        <!-- potpisi i opisnici modula iz biblioteka ne smiju završiti u zajedničkom JAR-u -->
+                                        <exclude>META-INF/*.SF</exclude>
+                                        <exclude>META-INF/*.DSA</exclude>
+                                        <exclude>META-INF/*.RSA</exclude>
+                                        <exclude>module-info.class</exclude>
+                                        <exclude>META-INF/versions/**/module-info.class</exclude>
+                                    </excludes>
+                                </filter>
+                            </filters>
+                            <transformers>
+                                <transformer implementation="org.apache.maven.plugins.shade.resource.ManifestResourceTransformer">
+                                    <manifestEntries>
+                                        <Main-Class>hr.knjiznica.Pokretac</Main-Class>
+                                        <Multi-Release>true</Multi-Release>
+                                    </manifestEntries>
+                                </transformer>
+                                <!-- spaja META-INF/services (npr. JDBC upravljački program) iz svih biblioteka -->
+                                <transformer implementation="org.apache.maven.plugins.shade.resource.ServicesResourceTransformer"/>
+                            </transformers>
+                        </configuration>
+                    </execution>
+                </executions>
+            </plugin>
+
+            <!-- Dokumentacija: mvn javadoc:javadoc (rezultat u target/site/apidocs/index.html) -->
+            <plugin>
+                <groupId>org.apache.maven.plugins</groupId>
+                <artifactId>maven-javadoc-plugin</artifactId>
+                <version>${javadoc.version}</version>
+                <configuration>
+                    <source>21</source>
+                    <encoding>UTF-8</encoding>
+                    <docencoding>UTF-8</docencoding>
+                    <charset>UTF-8</charset>
+                    <windowtitle>Knjižnica+</windowtitle>
+                    <doctitle>Knjižnica+ - dokumentacija</doctitle>
+                    <!-- Puna provjera: javlja i nedostajuće opise, @param, @return i @throws -->
+                    <doclint>all</doclint>
+                    <failOnError>true</failOnError>
+                    <quiet>true</quiet>
                 </configuration>
             </plugin>
         </plugins>

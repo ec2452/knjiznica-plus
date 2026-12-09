@@ -22,6 +22,12 @@ import java.nio.file.Path;
 
 /**
  * Sigurnosna kopija cijelog stanja knjižnice pomoću serijalizacije (binarna datoteka).
+ *
+ * <p><b>Višenitnost:</b> klasa nema stanja, ali mijenja zadane servise; za vrijeme spremanja i vraćanja
+ * sučelje je zaključano (poziva se iz pozadinske niti dok ostalo ne dira servise).
+ *
+ * @author Ema Čurla
+ * @version 1.0
  */
 public final class SigurnosnaKopija {
 
@@ -34,6 +40,10 @@ public final class SigurnosnaKopija {
     /**
      * Sprema cijelo stanje u datoteku.
      *
+     * @param datoteka odredišna datoteka
+     * @param katalog katalog čije se publikacije spremaju
+     * @param clanovi članovi koji se spremaju
+     * @param posudbe posudbe i redovi čekanja koji se spremaju
      * @throws DatotekaException ako zapisivanje ne uspije
      */
     public static void spremi(Path datoteka, KatalogServis katalog,
@@ -58,6 +68,10 @@ public final class SigurnosnaKopija {
     /**
      * Vraća stanje iz datoteke i njime ZAMJENJUJE sadržaj servisa.
      *
+     * @param datoteka datoteka s kopijom
+     * @param katalog katalog koji se puni iz kopije (prethodni sadržaj se briše)
+     * @param clanovi članovi koji se pune iz kopije
+     * @param posudbe posudbe i redovi čekanja koji se pune iz kopije
      * @return učitano stanje (npr. za ispis sažetka)
      * @throws DatotekaException ako datoteka ne postoji, oštećena je ili je iz druge verzije programa
      */

@@ -27,6 +27,12 @@ import static hr.knjiznica.repository.JdbcPomocnik.ponisti;
 
 /**
  * Pohrana posudbi u bazu, uključujući TRANSAKCIJE koje obuhvaćaju više tablica.
+ *
+ * <p><b>Višenitnost:</b> klasa nema promjenjivo stanje, a svaka operacija otvara vlastitu vezu.
+ * Dvostruko posuđivanje iste publikacije sprječava uvjetno ažuriranje u transakciji.
+ *
+ * @author Ema Čurla
+ * @version 1.0
  */
 public class JdbcPosudbaRepository implements Repository<Posudba, Integer> {
 
@@ -51,6 +57,13 @@ public class JdbcPosudbaRepository implements Repository<Posudba, Integer> {
     private final JdbcPublikacijaRepository publikacije;
     private final JdbcClanRepository clanovi;
 
+    /**
+     * Stvara repozitorij posudbi.
+     *
+     * @param baza izvor veza prema bazi
+     * @param publikacije repozitorij iz kojeg se čitaju posuđene publikacije
+     * @param clanovi repozitorij iz kojeg se čitaju članovi
+     */
     public JdbcPosudbaRepository(DatabaseConnection baza, JdbcPublikacijaRepository publikacije,
                                  JdbcClanRepository clanovi) {
         this.baza = baza;
@@ -94,6 +107,11 @@ public class JdbcPosudbaRepository implements Repository<Posudba, Integer> {
     /**
      * Čita sve posudbe i veže ih uz VEĆ UČITANE objekte publikacija i članova.
      * Tako posudba i katalog dijele isti objekt (a ne dvije kopije).
+     *
+     * @param publikacijePoId već učitane publikacije po id-u
+     * @param clanoviPoId već učitani članovi po id-u
+     * @return posudbe vezane uz zadane objekte
+     * @throws PristupBaziException ako čitanje ne uspije ili posudba pokazuje na nepoznatu publikaciju ili člana
      */
     public List<Posudba> findAll(Map<Integer, Publikacija> publikacijePoId, Map<Integer, Clan> clanoviPoId)
             throws PristupBaziException {
@@ -133,6 +151,13 @@ public class JdbcPosudbaRepository implements Repository<Posudba, Integer> {
         }
     }
 
+    /**
+     * Vraća nevraćene posudbe jednog člana.
+     *
+     * @param clanId identifikator člana
+     * @return popis aktivnih posudbi
+     * @throws PristupBaziException ako čitanje ne uspije
+     */
     public List<Posudba> aktivnePosudbeClana(int clanId) throws PristupBaziException {
         List<Posudba> rezultat = new ArrayList<>();
         for (Redak redak : redci(SELECT + " WHERE clan_id = ? AND datum_vracanja IS NULL ORDER BY id", clanId)) {
@@ -148,6 +173,7 @@ public class JdbcPosudbaRepository implements Repository<Posudba, Integer> {
      * (1) upis posudbe, (2) označavanje publikacije nedostupnom.
      * Ili uspiju oba ili se poništava sve (rollback).
      *
+     * @param posudba posudba koja se upisuje
      * @throws PublikacijaNedostupnaException ako je netko drugi u međuvremenu već posudio publikaciju
      * @throws PristupBaziException           ako baza javi grešku
      */
@@ -177,6 +203,9 @@ public class JdbcPosudbaRepository implements Repository<Posudba, Integer> {
     /**
      * Zabilježba vraćanja, također u jednoj transakciji:
      * (1) upis datuma vraćanja, (2) označavanje publikacije dostupnom.
+     *
+     * @param posudba vraćena posudba
+     * @throws PristupBaziException ako baza javi grešku (tada se ništa ne mijenja)
      */
     public void zabiljeziVracanje(Posudba posudba) throws PristupBaziException {
         if (!posudba.isVracena()) {
@@ -204,6 +233,14 @@ public class JdbcPosudbaRepository implements Repository<Posudba, Integer> {
 
     // ---------- Metode za rad unutar tuđe veze ----------
 
+    /**
+     * Sprema posudbu (umetanje ili izmjena) unutar tuđe veze.
+     *
+     * @param veza otvorena veza; transakciju vodi pozivatelj (metoda je ne zatvara)
+     * @param posudba posudba za spremanje
+     * @return spremljena posudba
+     * @throws PristupBaziException ako spremanje ne uspije
+     */
     public Posudba save(Connection veza, Posudba posudba) throws PristupBaziException {
         try (PreparedStatement izjava = veza.prepareStatement(UPSERT)) {
             popuni(izjava, posudba);
@@ -214,6 +251,14 @@ public class JdbcPosudbaRepository implements Repository<Posudba, Integer> {
         }
     }
 
+    /**
+     * Sprema više posudbi grupnim izvršavanjem unutar tuđe veze.
+     *
+     * @param veza otvorena veza; transakciju vodi pozivatelj (metoda je ne zatvara)
+     * @param posudbe posudbe za spremanje
+     * @return broj spremljenih posudbi
+     * @throws PristupBaziException ako spremanje ne uspije
+     */
     public int saveAll(Connection veza, Collection<? extends Posudba> posudbe) throws PristupBaziException {
         try (PreparedStatement izjava = veza.prepareStatement(UPSERT)) {
             for (Posudba posudba : posudbe) {

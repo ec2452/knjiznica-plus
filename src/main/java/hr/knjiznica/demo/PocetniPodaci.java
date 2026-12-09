@@ -8,8 +8,14 @@ import hr.knjiznica.ui.KnjiznicaKontekst;
  * Jednokratno puni bazu s 40 knjiga i 40 članova.
  * Pokreni ga (desni klik > Run 'PocetniPodaci.main()') dok je aplikacija ZATVORENA.
  * Ako neka knjiga (ISBN) ili član već postoji, preskoči se i ide se dalje.
+ *
+ * @author Ema Čurla
+ * @version 1.0
  */
 public class PocetniPodaci {
+/** Samo za pokretanje iz naredbenog retka; objekt se ne stvara. */
+private PocetniPodaci() {
+}
 
     // naslov, autor, godina, broj stranica, žanr
     private static final String[][] KNJIGE = {
@@ -61,6 +67,12 @@ public class PocetniPodaci {
             "Knezevic", "Vukovic", "Maras", "Pavlovic", "Tomic", "Matic", "Peric", "Bozic", "Radic",
             "Soldo", "Grgic", "Zupan", "Loncar", "Barisic"};
 
+    /**
+     * Puni bazu početnim podacima (40 knjiga i 40 članova) dok je aplikacija zatvorena.
+     *
+     * @param args argumenti naredbenog retka (ne koriste se)
+     * @throws Exception ako demonstracija naiđe na grešku (baza, datoteka, niti)
+     */
     public static void main(String[] args) throws Exception {
         KnjiznicaKontekst kontekst = KnjiznicaKontekst.otvori();
 

@@ -23,6 +23,12 @@ import static hr.knjiznica.repository.JdbcPomocnik.ponisti;
 /**
  * Pohrana članova u bazu. Datum se zapisuje kao tekst u ISO obliku (2026-12-05),
  * a vrsta člana kao naziv konstante iz enuma.
+ *
+ * <p><b>Višenitnost:</b> klasa nema promjenjivo stanje, a svaka operacija otvara vlastitu vezu,
+ * pa je sigurna za istodobno korištenje.
+ *
+ * @author Ema Čurla
+ * @version 1.0
  */
 public class JdbcClanRepository implements Repository<Clan, Integer> {
 
@@ -39,6 +45,11 @@ public class JdbcClanRepository implements Repository<Clan, Integer> {
 
     private final DatabaseConnection baza;
 
+    /**
+     * Stvara repozitorij nad zadanom bazom.
+     *
+     * @param baza izvor veza prema bazi
+     */
     public JdbcClanRepository(DatabaseConnection baza) {
         this.baza = baza;
     }
@@ -96,7 +107,13 @@ public class JdbcClanRepository implements Repository<Clan, Integer> {
         }
     }
 
-    /** E-pošta je u bazi jedinstvena bez obzira na veličinu slova (COLLATE NOCASE). */
+    /**
+     * Traži člana po e-adresi (bez razlike veličine slova).
+     *
+     * @param email e-pošta koja se traži
+     * @return član ili prazan {@code Optional}
+     * @throws PristupBaziException ako čitanje ne uspije
+     */
     public Optional<Clan> findByEmail(String email) throws PristupBaziException {
         try (Connection veza = baza.otvori();
              PreparedStatement izjava = veza.prepareStatement(SELECT + " WHERE email = ?")) {
@@ -107,6 +124,14 @@ public class JdbcClanRepository implements Repository<Clan, Integer> {
         }
     }
 
+    /**
+     * Sprema člana (umetanje ili izmjena) unutar tuđe veze.
+     *
+     * @param veza otvorena veza; transakciju vodi pozivatelj (metoda je ne zatvara)
+     * @param clan član za spremanje
+     * @return spremljeni član
+     * @throws PristupBaziException ako spremanje ne uspije
+     */
     public Clan save(Connection veza, Clan clan) throws PristupBaziException {
         try (PreparedStatement izjava = veza.prepareStatement(UPSERT)) {
             popuni(izjava, clan);
@@ -117,6 +142,14 @@ public class JdbcClanRepository implements Repository<Clan, Integer> {
         }
     }
 
+    /**
+     * Sprema više članova grupnim izvršavanjem unutar tuđe veze.
+     *
+     * @param veza otvorena veza; transakciju vodi pozivatelj (metoda je ne zatvara)
+     * @param clanovi članovi za spremanje
+     * @return broj spremljenih članova
+     * @throws PristupBaziException ako spremanje ne uspije
+     */
     public int saveAll(Connection veza, Collection<? extends Clan> clanovi) throws PristupBaziException {
         try (PreparedStatement izjava = veza.prepareStatement(UPSERT)) {
             for (Clan clan : clanovi) {
@@ -130,6 +163,13 @@ public class JdbcClanRepository implements Repository<Clan, Integer> {
         }
     }
 
+    /**
+     * Sprema više članova u jednoj transakciji: ili se spreme svi ili nijedan.
+     *
+     * @param clanovi članovi za spremanje
+     * @return broj spremljenih članova
+     * @throws PristupBaziException ako spremanje ne uspije
+     */
     public int saveAll(Collection<? extends Clan> clanovi) throws PristupBaziException {
         try (Connection veza = baza.otvori()) {
             veza.setAutoCommit(false);

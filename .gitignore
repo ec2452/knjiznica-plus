@@ -13,8 +13,13 @@ target/
 podaci/*.bak
 podaci/izvjestaj_*.txt
 
-# Logovi
+# Logovi (uključujući rotirane: knjiznica.log.0, .1, ...)
 *.log
+*.log.*
+*.lck
+
+# Veliki generirani demo CSV-ovi (65 MB)
+podaci/demo_*.csv
 
 # Eclipse / NetBeans / VS Code
 .apt_generated
